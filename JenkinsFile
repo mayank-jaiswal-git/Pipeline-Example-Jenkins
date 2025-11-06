@@ -1,0 +1,53 @@
+pipeline {
+    agent any  // Run on any available Jenkins agent/node
+
+    triggers {
+        // Automatically run the pipeline when a new commit is pushed to GitHub
+        pollSCM('H/5 * * * *')  // Poll SCM every 5 minutes
+    }
+
+    environment {
+        // Set up your environment if needed
+        JAVA_HOME = "C:\\Program Files\\Java\\jdk-21"   // Update if using different JDK
+        PATH = "${env.JAVA_HOME}\\bin;${env.PATH}"
+    }
+
+    stages {
+        stage('Checkout from GitHub') {
+            steps {
+                echo "📦 Cloning repository..."
+                git branch: 'main', url: 'https://github.com/mayank-jaiswal-git/Pipeline-Example-Jenkins'
+            }
+        }
+
+        stage('Compile Java Code') {
+            steps {
+                echo "⚙️ Compiling Java source files..."
+                bat "javac Main.java"
+            }
+        }
+
+        stage('Run Java Program') {
+            steps {
+                echo "🚀 Running Java program..."
+                bat "java Main"
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "✅ Build completed successfully!"
+            // Optional: send email if configured
+            mail to: 'mayankjais3717@gmail.com',
+                 subject: "✅ Jenkins Build Success - Java Program",
+                 body: "Hello Mayank,\n\nYour Jenkins pipeline ran successfully!\n\nRepository: Pipeline-Example-Jenkins\nBranch: main\n\nRegards,\nJenkins"
+        }
+        failure {
+            echo "❌ Build failed!"
+            mail to: 'mayankjais3717@gmail.com',
+                 subject: "❌ Jenkins Build Failed - Java Program",
+                 body: "Hello Mayank,\n\nYour Jenkins build has failed. Please check the logs.\n\nRepository: Pipeline-Example-Jenkins\nBranch: main\n\nRegards,\nJenkins"
+        }
+    }
+}
